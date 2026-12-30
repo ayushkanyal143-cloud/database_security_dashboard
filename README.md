@@ -146,31 +146,5 @@ database_security_dashboard/
 - **risk_engine.py** sorts and counts findings. It does not invent a seventh finding.
 - **report_generator.py** writes the local report from the data already on screen.
 
-## Classroom sequence (5–7 minutes)
-
-1. Open the prototype with `python main.py`.
-2. If the VMs are offline, click **DEMO MODE** and read the recorded-evidence banner.
-3. Open **Target & Scope** and show Metasploitable 2 at 192.168.227.128.
-4. Tick the authorisation checkbox.
-5. Open **Service Discovery** and run **Check TCP/3306 reachability**.
-6. If Nmap is installed, run the approved service check. The command is shown first.
-7. Show the recorded version `MySQL 5.0.51a-3ubuntu5` under the recorded-evidence panel.
-8. Open **Account Audit** and show `root@%` and `guest@%`.
-9. Open **Privilege Audit** and highlight `guest@%` with `ALL PRIVILEGES` and `GRANT OPTION`.
-10. Open **Configuration Audit** and show `0.0.0.0:3306` and `bind-address = 0.0.0.0`.
-11. Open **Safe Validation** and show `USER()`, `CURRENT_USER()`, and the read-only guestbook note.
-12. Open **Risk Dashboard**: Critical 1, High 4, Medium 1.
-13. Open **Remediation** and compare Before / Observed with After / Recommended.
-14. Open **Generate Report**.
-
-## Team
-
-| Name | Roll number | Contribution |
-| --- | --- | --- |
-| Sambhav | 590013895 | Scope, lab setup, target identification and reconnaissance |
-| Ayush Singh Kanyal | 590014626 | Database exposure testing, Nmap/MySQL service discovery and version analysis |
-| Palak Sachdeva | 590012482 | Database users, authentication and privilege assessment |
-| Aahna | 590014560 | Remote-access/configuration review and safe dummy-data validation |
-| Hitesh Kumar Rathee | 590016748 | Risk analysis, remediation, evidence organisation and final documentation |
 
 Technical findings in this project are the six recorded lab findings only. They must stay tied to evidence from the authorised training environment.
