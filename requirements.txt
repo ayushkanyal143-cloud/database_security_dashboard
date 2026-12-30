@@ -1,0 +1,12 @@
+# Database Security Assessment Dashboard
+# Group 10 — Ethical Hacking and Penetration Testing
+#
+# The application uses the Python 3 standard library only.
+# Tkinter is included with the standard Windows and most Linux Python installers.
+# No pip packages are required.
+#
+# Optional system tool for Live Mode service identification:
+#   Nmap — https://nmap.org/
+#
+# If Nmap is not installed, the TCP/3306 reachability check still works,
+# and Demo Mode still presents the recorded lab evidence.

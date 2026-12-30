@@ -1,0 +1,269 @@
+{
+  "service_recorded": {
+    "port": "3306/tcp",
+    "state": "OPEN",
+    "service": "MySQL",
+    "version": "MySQL 5.0.51a-3ubuntu5",
+    "source_label": "RECORDED LAB EVIDENCE \u2013 NOT A CURRENT LIVE SCAN",
+    "evidence_type": "IMPORTED EVIDENCE"
+  },
+  "accounts": [
+    {
+      "username": "debian-sys-maint",
+      "host": "Not recorded as %",
+      "password_observation": "Empty password field observed",
+      "risk": "HIGH",
+      "source": "IMPORTED EVIDENCE",
+      "note": "LENGTH(Password) = 0 was observed. Host was not recorded as the wildcard %."
+    },
+    {
+      "username": "root",
+      "host": "%",
+      "password_observation": "Empty password field observed",
+      "risk": "HIGH",
+      "source": "IMPORTED EVIDENCE",
+      "note": "Wildcard host root@% with an empty password field observed."
+    },
+    {
+      "username": "guest",
+      "host": "%",
+      "password_observation": "Empty password field observed",
+      "risk": "HIGH",
+      "source": "IMPORTED EVIDENCE",
+      "note": "Wildcard host guest@% with an empty password field observed."
+    }
+  ],
+  "privileges": [
+    {
+      "account": "root@%",
+      "statement": "GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION",
+      "severity_label": "HIGH",
+      "related_finding": "F-02",
+      "analysis": "Root is an administrative account. The recorded issue for this grant is the wildcard host, together with the empty password field observation in F-03. This row does not add a new finding."
+    },
+    {
+      "account": "guest@%",
+      "statement": "GRANT ALL PRIVILEGES ON *.* TO 'guest'@'%' WITH GRANT OPTION",
+      "severity_label": "CRITICAL",
+      "related_finding": "F-01",
+      "analysis": "A low-trust guest account should follow least privilege and should not normally have global administrative privileges."
+    }
+  ],
+  "configuration": {
+    "listener": "0.0.0.0:3306",
+    "bind_address": "bind-address = 0.0.0.0",
+    "risk": "Broad database network exposure.",
+    "recommended": "Bind only to the trusted interface or address required by the application and restrict network access with firewall rules.",
+    "evidence_type": "IMPORTED EVIDENCE"
+  },
+  "validation": {
+    "label": "READ-ONLY VALIDATION",
+    "evidence_type": "IMPORTED EVIDENCE",
+    "remote_client": "Kali Linux",
+    "remote_client_ip": "192.168.227.130",
+    "target_ip": "192.168.227.128",
+    "account": "guest",
+    "user_function": "guest@192.168.227.130",
+    "current_user_function": "guest@%",
+    "user_explanation": "USER() identifies the client/session identity.",
+    "current_user_explanation": "CURRENT_USER() identifies the MySQL account used for privilege evaluation.",
+    "databases": [
+      "information_schema",
+      "dvwa",
+      "metasploit",
+      "mysql",
+      "owasp10",
+      "tikiwiki",
+      "tikiwiki195"
+    ],
+    "dvwa_tables": [
+      "guestbook",
+      "users"
+    ],
+    "query": "SELECT comment_id, name, comment\nFROM guestbook\nLIMIT 3;",
+    "query_result": "A dummy/test guestbook record was observed.",
+    "not_performed": [
+      "NO INSERT",
+      "NO UPDATE",
+      "NO DELETE",
+      "NO DROP",
+      "NO ALTER"
+    ]
+  },
+  "tls": {
+    "evidence_type": "IMPORTED EVIDENCE",
+    "summary": "Legacy TLS/client compatibility issue observed.",
+    "error": "ERROR 2026 (HY000): TLS/SSL error: wrong version number",
+    "compatibility_option": "--skip-ssl",
+    "warning": "--skip-ssl was used only to connect to the intentionally vulnerable legacy lab server. It is NOT a production security recommendation.",
+    "recommendation": "Upgrade the legacy database server and configure supported encrypted database connections.",
+    "limit": "This observation is not a complete TLS security assessment."
+  },
+  "register": [
+    {
+      "id": "E-01",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Target IP confirmation",
+      "result": "Metasploitable 2 at 192.168.227.128 confirmed for the approved lab.",
+      "linked_finding": "\u2014",
+      "evidence_type": "MANUAL OBSERVATION",
+      "screenshot": ""
+    },
+    {
+      "id": "E-02",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.130",
+      "check": "Kali IP confirmation",
+      "result": "Testing machine Kali Linux at 192.168.227.130.",
+      "linked_finding": "\u2014",
+      "evidence_type": "MANUAL OBSERVATION",
+      "screenshot": ""
+    },
+    {
+      "id": "E-03",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Nmap MySQL service discovery",
+      "result": "3306/tcp open, service MySQL.",
+      "linked_finding": "F-04",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-04",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "mysql-info result",
+      "result": "No separate mysql-info transcript was included in the recorded project notes. Save an approved live mysql-info check here if it is run. Version identification for this assessment is E-05.",
+      "linked_finding": "F-04",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-05",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "MySQL version confirmation",
+      "result": "MySQL 5.0.51a-3ubuntu5.",
+      "linked_finding": "F-04",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-06",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Database user/host review",
+      "result": "Accounts observed: debian-sys-maint, root, guest. Wildcard entries: root@% and guest@%.",
+      "linked_finding": "F-02",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-07",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Root/guest privilege review",
+      "result": "GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION. GRANT ALL PRIVILEGES ON *.* TO 'guest'@'%' WITH GRANT OPTION.",
+      "linked_finding": "F-01",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-08",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Password field length observation",
+      "result": "LENGTH(Password) = 0 for the observed accounts. Empty password fields observed. This is not a claim of a usable blank password.",
+      "linked_finding": "F-03",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-09",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Remote guest login",
+      "result": "Remote client Kali Linux 192.168.227.130 to 192.168.227.128 as guest. Same session recorded ERROR 2026 (HY000): TLS/SSL error: wrong version number. Compatibility option recorded: --skip-ssl.",
+      "linked_finding": "F-06",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-10",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "USER()/CURRENT_USER()",
+      "result": "USER() = guest@192.168.227.130. CURRENT_USER() = guest@%.",
+      "linked_finding": "F-02",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-11",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "SHOW DATABASES",
+      "result": "information_schema, dvwa, metasploit, mysql, owasp10, tikiwiki, tikiwiki195.",
+      "linked_finding": "\u2014",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-12",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "DVWA tables",
+      "result": "guestbook, users.",
+      "linked_finding": "\u2014",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-13",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "Read-only dummy record",
+      "result": "SELECT comment_id, name, comment FROM guestbook LIMIT 3; A dummy/test guestbook record was observed.",
+      "linked_finding": "\u2014",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-14",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "netstat listener",
+      "result": "Listener 0.0.0.0:3306.",
+      "linked_finding": "F-05",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    },
+    {
+      "id": "E-15",
+      "datetime": "22 November 2026 (recorded lab session)",
+      "source": "Recorded lab session on 22 November 2026",
+      "target": "192.168.227.128",
+      "check": "bind-address configuration",
+      "result": "bind-address = 0.0.0.0.",
+      "linked_finding": "F-05",
+      "evidence_type": "IMPORTED EVIDENCE",
+      "screenshot": ""
+    }
+  ]
+}

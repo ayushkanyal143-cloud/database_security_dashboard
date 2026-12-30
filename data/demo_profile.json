@@ -1,0 +1,17 @@
+{
+  "label": "Approved Lab Demo Profile",
+  "project": "Database Server Exposure and Configuration Assessment",
+  "course": "Ethical Hacking and Penetration Testing",
+  "program": "B.Tech CSE (Cyber Security & Forensics), Semester V",
+  "group": "Group 10",
+  "faculty": "Rahul Kumar",
+  "target_name": "Metasploitable 2",
+  "target_ip": "192.168.227.128",
+  "testing_machine": "Kali Linux",
+  "tester_ip": "192.168.227.130",
+  "testing_date": "22 November 2026",
+  "database": "MySQL",
+  "port": 3306,
+  "status": "Approved Isolated Lab",
+  "recorded_version": "MySQL 5.0.51a-3ubuntu5"
+}

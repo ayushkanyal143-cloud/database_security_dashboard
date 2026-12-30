@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Database Security Assessment Report</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.45; }
+  h1 { font-size: 26px; margin-bottom: 0; }
+  h2 { border-bottom: 2px solid #0f766e; padding-bottom: 4px; margin-top: 28px; }
+  .meta { color: #475569; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #f1f5f9; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; overflow-x: auto; white-space: pre-wrap; }
+  .badge { font-weight: 700; }
+  .critical { color: #be123c; }
+  .high { color: #c2410c; }
+  .medium { color: #a16207; }
+  .columns { display: flex; gap: 16px; }
+  .columns > div { flex: 1; border: 1px solid #cbd5e1; padding: 12px; }
+  .warn { background: #fff7ed; border-left: 4px solid #ea580c; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<h1>Database Security Assessment Report</h1>
+<p class="meta">Generated 2026-11-30 11:32:31 (local time). Demo mode: no.</p>
+<h2>1. Project Information</h2>
+<p><strong>Database Server Exposure and Configuration Assessment</strong><br>
+Ethical Hacking and Penetration Testing<br>
+B.Tech CSE (Cyber Security &amp; Forensics), Semester V<br>
+Group 10 · Faculty: Rahul Kumar<br>
+Profile label: Approved Lab Demo Profile</p>
+<h2>2. Scope</h2>
+<p>Live-check authorisation was not confirmed in this application session.</p>
+<p><strong>Allowed.</strong> Service discovery; Version identification; Read-only configuration review; Account and privilege inspection; Remote-connectivity validation; Dummy-data inspection</p>
+<p><strong>Prohibited.</strong> Brute force; Password guessing; Destructive SQL; Data deletion or modification; Denial of service; Persistence; Testing outside the approved lab</p>
+<h2>3. Target Information</h2>
+<table>
+<tr><th>Target</th><td>Metasploitable 2 (192.168.227.128)</td></tr>
+<tr><th>Testing machine</th><td>Kali Linux (192.168.227.130)</td></tr>
+<tr><th>Testing date</th><td>22 November 2026</td></tr>
+<tr><th>Database</th><td>MySQL</td></tr>
+<tr><th>Status</th><td>Approved Isolated Lab</td></tr>
+</table>
+<h2>4. Methodology</h2>
+<p>Target → Discover → Identify Version → Check Reachability → Review Accounts → Review Privileges → Review Configuration → Validate Safely → Analyse Risk → Recommend Fixes</p>
+<p>Results are labelled LIVE CHECK, IMPORTED EVIDENCE, or MANUAL OBSERVATION. The risk engine is a fixed rule list, not an AI model and not CVSS.</p>
+<h2>5. Service Discovery</h2>
+<p>No live check was run in this application session.</p>
+<div class="warn"><strong>RECORDED LAB EVIDENCE – NOT A CURRENT LIVE SCAN</strong>
+<p>Port 3306/tcp · State OPEN · Service MySQL · Version MySQL 5.0.51a-3ubuntu5</p>
+<p>Reachable does not automatically mean vulnerable.</p></div>
+<h2>6. Account Review</h2>
+<p>% = wildcard host matching. A wildcard database account may accept connections from multiple hosts depending on network reachability and MySQL account matching.</p>
+<p>Empty password fields were observed. This is not a claim that every account has a usable blank password. Further authentication behaviour should be verified separately.</p>
+<table>
+<tr><th>Username</th><th>Host</th><th>Password field observation</th><th>Risk</th><th>Source</th></tr>
+<tr><td>debian-sys-maint</td><td>Not recorded as %</td><td>Empty password field observed</td><td>HIGH</td><td>IMPORTED EVIDENCE</td></tr><tr><td>root</td><td>%</td><td>Empty password field observed</td><td>HIGH</td><td>IMPORTED EVIDENCE</td></tr><tr><td>guest</td><td>%</td><td>Empty password field observed</td><td>HIGH</td><td>IMPORTED EVIDENCE</td></tr>
+</table>
+<h2>7. Privilege Review</h2>
+<pre>GRANT ALL PRIVILEGES ON *.* TO &#x27;root&#x27;@&#x27;%&#x27; WITH GRANT OPTION</pre><p><strong>HIGH</strong> · root@% · F-02. Root is an administrative account. The recorded issue for this grant is the wildcard host, together with the empty password field observation in F-03. This row does not add a new finding.</p><pre>GRANT ALL PRIVILEGES ON *.* TO &#x27;guest&#x27;@&#x27;%&#x27; WITH GRANT OPTION</pre><p><strong>CRITICAL</strong> · guest@% · F-01. A low-trust guest account should follow least privilege and should not normally have global administrative privileges.</p>
+<h2>8. Configuration Review</h2>
+<p>Listener: 0.0.0.0:3306<br>
+Configuration: bind-address = 0.0.0.0</p>
+<p>0.0.0.0 means the service is listening on all local IPv4 interfaces.</p>
+<p>This does not automatically mean Internet exposure. Actual reachability also depends on routing, firewall rules, network segmentation, and host configuration.</p>
+<p>Risk: Broad database network exposure.</p>
+<p>Recommended state: Bind only to the trusted interface or address required by the application and restrict network access with firewall rules.</p>
+<h2>9. Safe Validation</h2>
+<p><strong>READ-ONLY VALIDATION</strong> · IMPORTED EVIDENCE</p>
+<p>Remote client Kali Linux 192.168.227.130<br>
+Target 192.168.227.128<br>
+Account guest</p>
+<p>USER() = guest@192.168.227.130. USER() identifies the client/session identity.<br>
+CURRENT_USER() = guest@%. CURRENT_USER() identifies the MySQL account used for privilege evaluation.</p>
+<p>Databases: information_schema, dvwa, metasploit, mysql, owasp10, tikiwiki, tikiwiki195<br>
+DVWA tables: guestbook, users</p>
+<pre>SELECT comment_id, name, comment
+FROM guestbook
+LIMIT 3;</pre>
+<p>A dummy/test guestbook record was observed.</p>
+<p>NO INSERT, NO UPDATE, NO DELETE, NO DROP, NO ALTER</p>
+<h3>TLS observation</h3>
+<p>Legacy TLS/client compatibility issue observed.<br>ERROR 2026 (HY000): TLS/SSL error: wrong version number<br>
+Recorded lab compatibility option: --skip-ssl</p>
+<div class="warn">--skip-ssl was used only to connect to the intentionally vulnerable legacy lab server. It is NOT a production security recommendation.<br>This observation is not a complete TLS security assessment.<br>Upgrade the legacy database server and configure supported encrypted database connections.</div>
+<h2>10. Findings</h2>
+<table>
+<tr><th>ID</th><th>Title</th><th>Severity</th><th>Affected asset</th><th>Source</th></tr>
+<tr><td>F-01</td><td>Guest account has global privileges and GRANT OPTION</td><td><span class='badge critical'>CRITICAL</span></td><td>guest@% on MySQL (Metasploitable 2, 192.168.227.128)</td><td>IMPORTED EVIDENCE</td></tr><tr class='detail'><td colspan='5'><strong>Evidence.</strong> GRANT ALL PRIVILEGES ON *.* TO &#x27;guest&#x27;@&#x27;%&#x27; WITH GRANT OPTION<br><strong>Description.</strong> The recorded privilege review shows the guest account with ALL PRIVILEGES on *.*, WITH GRANT OPTION, and wildcard host matching.<br><strong>Impact.</strong> A low-trust guest account should follow least privilege and should not normally have global administrative privileges. If that account can authenticate, the grant allows broad database administration and onward grant delegation under MySQL privilege rules.<br><strong>Recommendation.</strong> Remove excessive guest privileges. Apply least privilege. Do not leave GRANT OPTION on a guest account.<br><strong>Verification.</strong> Recorded privilege review, evidence E-07.</td></tr><tr><td>F-02</td><td>Wildcard remote database accounts</td><td><span class='badge high'>HIGH</span></td><td>root@% and guest@% on MySQL (192.168.227.128)</td><td>IMPORTED EVIDENCE</td></tr><tr class='detail'><td colspan='5'><strong>Evidence.</strong> Observed wildcard entries: root@% and guest@%.<br><strong>Description.</strong> % = wildcard host matching. A wildcard database account may accept connections from multiple hosts depending on network reachability and MySQL account matching.<br><strong>Impact.</strong> The recorded account definitions do not limit those accounts to a single trusted host.<br><strong>Recommendation.</strong> Remove or restrict unnecessary wildcard-host accounts.<br><strong>Verification.</strong> Recorded user and host review, evidence E-06. CURRENT_USER() observation, evidence E-10.</td></tr><tr><td>F-03</td><td>Empty password fields observed</td><td><span class='badge high'>HIGH</span></td><td>Observed accounts debian-sys-maint, root, and guest</td><td>IMPORTED EVIDENCE</td></tr><tr class='detail'><td colspan='5'><strong>Evidence.</strong> LENGTH(Password) = 0 for the observed accounts.<br><strong>Description.</strong> Empty password fields were observed. This is not a claim that every account has a usable blank password. Further authentication behaviour should be verified separately.<br><strong>Impact.</strong> Empty password fields are a weak authentication signal. Login behaviour still has to be verified separately.<br><strong>Recommendation.</strong> Verify authentication requirements and configure strong unique credentials.<br><strong>Verification.</strong> Recorded password-field observation, evidence E-08. This prototype does not guess passwords.</td></tr><tr><td>F-04</td><td>MySQL reachable remotely on TCP/3306</td><td><span class='badge high'>HIGH</span></td><td>MySQL on 192.168.227.128, TCP/3306</td><td>IMPORTED EVIDENCE</td></tr><tr class='detail'><td colspan='5'><strong>Evidence.</strong> Recorded service discovery: 3306/tcp open, service MySQL.<br><strong>Description.</strong> During the recorded lab session the database port was open and the service was identified as MySQL. A live reachability check in this application is stored separately and does not replace this record.<br><strong>Impact.</strong> A client that can route to the host can attempt a database connection. Reachable does not automatically mean vulnerable.<br><strong>Recommendation.</strong> Restrict TCP/3306 using firewall rules and network segmentation.<br><strong>Verification.</strong> Recorded service evidence E-03 and version evidence E-05. Optional live TCP or approved Nmap check.</td></tr><tr><td>F-05</td><td>MySQL bound to 0.0.0.0</td><td><span class='badge high'>HIGH</span></td><td>MySQL listener on Metasploitable 2</td><td>IMPORTED EVIDENCE</td></tr><tr class='detail'><td colspan='5'><strong>Evidence.</strong> Listener 0.0.0.0:3306. Configuration bind-address = 0.0.0.0.<br><strong>Description.</strong> 0.0.0.0 means the service is listening on all local IPv4 interfaces. This does not automatically mean Internet exposure. Actual reachability also depends on routing, firewall rules, network segmentation, and host configuration.<br><strong>Impact.</strong> The recorded listener is not limited to one trusted interface. This is broad database network exposure.<br><strong>Recommendation.</strong> Bind MySQL only to the trusted interface or address required by the application, and restrict network access with firewall rules.<br><strong>Verification.</strong> Recorded listener evidence E-14 and bind-address evidence E-15.</td></tr><tr><td>F-06</td><td>Legacy TLS/client compatibility issue observed</td><td><span class='badge medium'>MEDIUM</span></td><td>MySQL client session from 192.168.227.130 to 192.168.227.128</td><td>IMPORTED EVIDENCE</td></tr><tr class='detail'><td colspan='5'><strong>Evidence.</strong> ERROR 2026 (HY000): TLS/SSL error: wrong version number. Recorded lab compatibility option: --skip-ssl.<br><strong>Description.</strong> A legacy TLS/client compatibility issue was observed. This observation is not a complete TLS security assessment. --skip-ssl was used only to connect to the intentionally vulnerable legacy lab server. It is NOT a production security recommendation.<br><strong>Impact.</strong> The recorded client session did not establish a supported encrypted database connection before the compatibility option was used.<br><strong>Recommendation.</strong> Upgrade the legacy database server and configure supported encrypted database connections.<br><strong>Verification.</strong> Recorded remote-session notes, evidence E-09.</td></tr>
+</table>
+<h2>11. Risk Prioritisation</h2>
+<p>Critical: 1 · High: 4 · Medium: 1 · Low: 0 · Informational: 0</p>
+<p><strong>Overall assessment: Significant security weaknesses were identified in this intentionally vulnerable training database configuration.</strong></p>
+<p>This assessment records configuration weaknesses on an intentionally vulnerable training system. It does not report that the machine was compromised.</p>
+<ul><li><strong>R1</strong> guest account + ALL PRIVILEGES + GRANT OPTION + wildcard host → CRITICAL (F-01). </li><li><strong>R2</strong> Database account host is the wildcard % → HIGH (F-02). </li><li><strong>R3</strong> LENGTH(Password) = 0 observed for an account → HIGH (F-03). Does not by itself prove that a blank password login works.</li><li><strong>R4</strong> MySQL service reachable on TCP/3306 → HIGH (F-04). Reachable does not automatically mean vulnerable.</li><li><strong>R5</strong> MySQL bind address or listener is 0.0.0.0 → HIGH (F-05). Does not automatically mean Internet exposure.</li><li><strong>R6</strong> Legacy TLS/client compatibility error observed → MEDIUM (F-06). Not a complete TLS assessment. --skip-ssl is not a production recommendation.</li></ul>
+<h2>12. Remediation</h2>
+<ol><li><strong>Remove excessive guest privileges.</strong><br>Current: guest@%  ·  ALL PRIVILEGES  ·  WITH GRANT OPTION<br>Recommended: Restricted service account  ·  Minimum required permissions  ·  Trusted host only</li><li><strong>Apply least privilege.</strong><br>Current: Global privileges on *.* for a guest account<br>Recommended: Only the permissions required by the application role</li><li><strong>Remove or restrict unnecessary wildcard-host accounts.</strong><br>Current: root@% and guest@%<br>Recommended: Accounts limited to trusted host addresses</li><li><strong>Verify authentication requirements and configure strong unique credentials.</strong><br>Current: Empty password fields observed<br>Recommended: Strong unique authentication, verified separately</li><li><strong>Restrict TCP/3306 using firewall rules and network segmentation.</strong><br>Current: TCP/3306 broadly reachable in the recorded lab<br>Recommended: Restricted network access to the database port</li><li><strong>Bind MySQL only to required trusted interfaces.</strong><br>Current: bind-address = 0.0.0.0 and listener 0.0.0.0:3306<br>Recommended: Trusted bind interface only</li><li><strong>Upgrade the legacy MySQL database.</strong><br>Current: Recorded version MySQL 5.0.51a-3ubuntu5<br>Recommended: A supported database server release</li><li><strong>Configure supported encrypted database connections.</strong><br>Current: Legacy TLS/client compatibility issue; --skip-ssl used only in the lab<br>Recommended: Supported encrypted connections</li><li><strong>Review and monitor privileged accounts.</strong><br>Current: Global grants recorded for root@% and guest@%<br>Recommended: Known administrative accounts with ongoing review</li><li><strong>Re-test after remediation.</strong><br>Current: Assessment of the recorded vulnerable training configuration<br>Recommended: A new authorised check after changes, with fresh evidence</li></ol>
+<div class="columns">
+  <div><h3>Before / observed</h3><ul><li>TCP/3306 broadly reachable</li><li>bind-address = 0.0.0.0</li><li>guest@%</li><li>ALL PRIVILEGES</li><li>GRANT OPTION</li><li>empty password fields observed</li><li>legacy TLS compatibility issue</li></ul></div>
+  <div><h3>After / recommended</h3><ul><li>Restricted network access</li><li>Trusted bind interface</li><li>Restricted account hosts</li><li>Least privilege</li><li>No unnecessary grant delegation</li><li>Strong unique authentication</li><li>Supported encrypted connections</li></ul></div>
+</div>
+<div class="warn">The AFTER side is a RECOMMENDED SECURE CONFIGURATION. These changes are not claimed to have been applied unless remediation evidence is recorded by the team.</div>
+<h2>13. Limitations</h2>
+<ul><li>Recorded results come from the authorised lab session on 22 November 2026. They are not a live scan unless a row is labelled LIVE CHECK.</li><li>A reachable TCP port is not, by itself, a vulnerability.</li><li>An empty password field is not, by itself, proof of a usable blank password. Authentication behaviour has to be verified separately.</li><li>bind-address 0.0.0.0 means all local IPv4 interfaces. Routing, firewall rules, segmentation, and host configuration still decide who can connect.</li><li>The TLS note is a client compatibility observation. It is not a complete TLS security assessment.</li><li>--skip-ssl was a legacy lab compatibility option. It is not a production recommendation.</li><li>The risk engine is a transparent rule list for the six recorded findings. It is not an AI model and it does not calculate CVSS scores.</li><li>The recommended configuration is a target state. It is not claimed to have been applied on the server.</li><li>This prototype does not log in to MySQL, change data, guess passwords, or run exploits.</li></ul>
+<h2>14. Evidence Register</h2>
+<table>
+<tr><th>ID</th><th>Date/Time</th><th>Type</th><th>Target</th><th>Check</th><th>Result summary</th><th>Linked finding</th><th>Screenshot path</th></tr>
+<tr><td>E-01</td><td>22 November 2026 (recorded lab session)</td><td>MANUAL OBSERVATION</td><td>192.168.227.128</td><td>Target IP confirmation</td><td>Metasploitable 2 at 192.168.227.128 confirmed for the approved lab.</td><td>—</td><td></td></tr><tr><td>E-02</td><td>22 November 2026 (recorded lab session)</td><td>MANUAL OBSERVATION</td><td>192.168.227.130</td><td>Kali IP confirmation</td><td>Testing machine Kali Linux at 192.168.227.130.</td><td>—</td><td></td></tr><tr><td>E-03</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>Nmap MySQL service discovery</td><td>3306/tcp open, service MySQL.</td><td>F-04</td><td></td></tr><tr><td>E-04</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>mysql-info result</td><td>No separate mysql-info transcript was included in the recorded project notes. Save an approved live mysql-info check here if it is run. Version identification for this assessment is E-05.</td><td>F-04</td><td></td></tr><tr><td>E-05</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>MySQL version confirmation</td><td>MySQL 5.0.51a-3ubuntu5.</td><td>F-04</td><td></td></tr><tr><td>E-06</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>Database user/host review</td><td>Accounts observed: debian-sys-maint, root, guest. Wildcard entries: root@% and guest@%.</td><td>F-02</td><td></td></tr><tr><td>E-07</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>Root/guest privilege review</td><td>GRANT ALL PRIVILEGES ON *.* TO &#x27;root&#x27;@&#x27;%&#x27; WITH GRANT OPTION. GRANT ALL PRIVILEGES ON *.* TO &#x27;guest&#x27;@&#x27;%&#x27; WITH GRANT OPTION.</td><td>F-01</td><td></td></tr><tr><td>E-08</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>Password field length observation</td><td>LENGTH(Password) = 0 for the observed accounts. Empty password fields observed. This is not a claim of a usable blank password.</td><td>F-03</td><td></td></tr><tr><td>E-09</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>Remote guest login</td><td>Remote client Kali Linux 192.168.227.130 to 192.168.227.128 as guest. Same session recorded ERROR 2026 (HY000): TLS/SSL error: wrong version number. Compatibility option recorded: --skip-ssl.</td><td>F-06</td><td></td></tr><tr><td>E-10</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>USER()/CURRENT_USER()</td><td>USER() = guest@192.168.227.130. CURRENT_USER() = guest@%.</td><td>F-02</td><td></td></tr><tr><td>E-11</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>SHOW DATABASES</td><td>information_schema, dvwa, metasploit, mysql, owasp10, tikiwiki, tikiwiki195.</td><td>—</td><td></td></tr><tr><td>E-12</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>DVWA tables</td><td>guestbook, users.</td><td>—</td><td></td></tr><tr><td>E-13</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>Read-only dummy record</td><td>SELECT comment_id, name, comment FROM guestbook LIMIT 3; A dummy/test guestbook record was observed.</td><td>—</td><td></td></tr><tr><td>E-14</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>netstat listener</td><td>Listener 0.0.0.0:3306.</td><td>F-05</td><td></td></tr><tr><td>E-15</td><td>22 November 2026 (recorded lab session)</td><td>IMPORTED EVIDENCE</td><td>192.168.227.128</td><td>bind-address configuration</td><td>bind-address = 0.0.0.0.</td><td>F-05</td><td></td></tr>
+</table>
+<h2>15. Team Contribution</h2>
+<table>
+<tr><th>Name</th><th>Roll number</th><th>Contribution</th></tr>
+<tr><td>Sambhav</td><td>590013895</td><td>Scope, lab setup, target identification and reconnaissance</td></tr><tr><td>Ayush Singh Kanyal</td><td>590014626</td><td>Database exposure testing, Nmap/MySQL service discovery and version analysis</td></tr><tr><td>Palak Sachdeva</td><td>590012482</td><td>Database users, authentication and privilege assessment</td></tr><tr><td>Aahna</td><td>590014560</td><td>Remote-access/configuration review and safe dummy-data validation</td></tr><tr><td>Hitesh Kumar Rathee</td><td>590016748</td><td>Risk analysis, remediation, evidence organisation and final documentation</td></tr>
+</table>
+</body>
+</html>

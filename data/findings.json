@@ -1,0 +1,158 @@
+{
+  "overall": "Overall assessment: Significant security weaknesses were identified in this intentionally vulnerable training database configuration.",
+  "compromise_statement": "This assessment records configuration weaknesses on an intentionally vulnerable training system. It does not report that the machine was compromised.",
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Guest account has global privileges and GRANT OPTION",
+      "affected": "guest@% on MySQL (Metasploitable 2, 192.168.227.128)",
+      "severity": "CRITICAL",
+      "evidence": "GRANT ALL PRIVILEGES ON *.* TO 'guest'@'%' WITH GRANT OPTION",
+      "description": "The recorded privilege review shows the guest account with ALL PRIVILEGES on *.*, WITH GRANT OPTION, and wildcard host matching.",
+      "impact": "A low-trust guest account should follow least privilege and should not normally have global administrative privileges. If that account can authenticate, the grant allows broad database administration and onward grant delegation under MySQL privilege rules.",
+      "recommendation": "Remove excessive guest privileges. Apply least privilege. Do not leave GRANT OPTION on a guest account.",
+      "verification": "Recorded privilege review, evidence E-07.",
+      "source": "IMPORTED EVIDENCE"
+    },
+    {
+      "id": "F-02",
+      "title": "Wildcard remote database accounts",
+      "affected": "root@% and guest@% on MySQL (192.168.227.128)",
+      "severity": "HIGH",
+      "evidence": "Observed wildcard entries: root@% and guest@%.",
+      "description": "% = wildcard host matching. A wildcard database account may accept connections from multiple hosts depending on network reachability and MySQL account matching.",
+      "impact": "The recorded account definitions do not limit those accounts to a single trusted host.",
+      "recommendation": "Remove or restrict unnecessary wildcard-host accounts.",
+      "verification": "Recorded user and host review, evidence E-06. CURRENT_USER() observation, evidence E-10.",
+      "source": "IMPORTED EVIDENCE"
+    },
+    {
+      "id": "F-03",
+      "title": "Empty password fields observed",
+      "affected": "Observed accounts debian-sys-maint, root, and guest",
+      "severity": "HIGH",
+      "evidence": "LENGTH(Password) = 0 for the observed accounts.",
+      "description": "Empty password fields were observed. This is not a claim that every account has a usable blank password. Further authentication behaviour should be verified separately.",
+      "impact": "Empty password fields are a weak authentication signal. Login behaviour still has to be verified separately.",
+      "recommendation": "Verify authentication requirements and configure strong unique credentials.",
+      "verification": "Recorded password-field observation, evidence E-08. This prototype does not guess passwords.",
+      "source": "IMPORTED EVIDENCE"
+    },
+    {
+      "id": "F-04",
+      "title": "MySQL reachable remotely on TCP/3306",
+      "affected": "MySQL on 192.168.227.128, TCP/3306",
+      "severity": "HIGH",
+      "evidence": "Recorded service discovery: 3306/tcp open, service MySQL.",
+      "description": "During the recorded lab session the database port was open and the service was identified as MySQL. A live reachability check in this application is stored separately and does not replace this record.",
+      "impact": "A client that can route to the host can attempt a database connection. Reachable does not automatically mean vulnerable.",
+      "recommendation": "Restrict TCP/3306 using firewall rules and network segmentation.",
+      "verification": "Recorded service evidence E-03 and version evidence E-05. Optional live TCP or approved Nmap check.",
+      "source": "IMPORTED EVIDENCE"
+    },
+    {
+      "id": "F-05",
+      "title": "MySQL bound to 0.0.0.0",
+      "affected": "MySQL listener on Metasploitable 2",
+      "severity": "HIGH",
+      "evidence": "Listener 0.0.0.0:3306. Configuration bind-address = 0.0.0.0.",
+      "description": "0.0.0.0 means the service is listening on all local IPv4 interfaces. This does not automatically mean Internet exposure. Actual reachability also depends on routing, firewall rules, network segmentation, and host configuration.",
+      "impact": "The recorded listener is not limited to one trusted interface. This is broad database network exposure.",
+      "recommendation": "Bind MySQL only to the trusted interface or address required by the application, and restrict network access with firewall rules.",
+      "verification": "Recorded listener evidence E-14 and bind-address evidence E-15.",
+      "source": "IMPORTED EVIDENCE"
+    },
+    {
+      "id": "F-06",
+      "title": "Legacy TLS/client compatibility issue observed",
+      "affected": "MySQL client session from 192.168.227.130 to 192.168.227.128",
+      "severity": "MEDIUM",
+      "evidence": "ERROR 2026 (HY000): TLS/SSL error: wrong version number. Recorded lab compatibility option: --skip-ssl.",
+      "description": "A legacy TLS/client compatibility issue was observed. This observation is not a complete TLS security assessment. --skip-ssl was used only to connect to the intentionally vulnerable legacy lab server. It is NOT a production security recommendation.",
+      "impact": "The recorded client session did not establish a supported encrypted database connection before the compatibility option was used.",
+      "recommendation": "Upgrade the legacy database server and configure supported encrypted database connections.",
+      "verification": "Recorded remote-session notes, evidence E-09.",
+      "source": "IMPORTED EVIDENCE"
+    }
+  ],
+  "remediation": [
+    {
+      "order": 1,
+      "title": "Remove excessive guest privileges.",
+      "current": "guest@%  \u00b7  ALL PRIVILEGES  \u00b7  WITH GRANT OPTION",
+      "recommended": "Restricted service account  \u00b7  Minimum required permissions  \u00b7  Trusted host only"
+    },
+    {
+      "order": 2,
+      "title": "Apply least privilege.",
+      "current": "Global privileges on *.* for a guest account",
+      "recommended": "Only the permissions required by the application role"
+    },
+    {
+      "order": 3,
+      "title": "Remove or restrict unnecessary wildcard-host accounts.",
+      "current": "root@% and guest@%",
+      "recommended": "Accounts limited to trusted host addresses"
+    },
+    {
+      "order": 4,
+      "title": "Verify authentication requirements and configure strong unique credentials.",
+      "current": "Empty password fields observed",
+      "recommended": "Strong unique authentication, verified separately"
+    },
+    {
+      "order": 5,
+      "title": "Restrict TCP/3306 using firewall rules and network segmentation.",
+      "current": "TCP/3306 broadly reachable in the recorded lab",
+      "recommended": "Restricted network access to the database port"
+    },
+    {
+      "order": 6,
+      "title": "Bind MySQL only to required trusted interfaces.",
+      "current": "bind-address = 0.0.0.0 and listener 0.0.0.0:3306",
+      "recommended": "Trusted bind interface only"
+    },
+    {
+      "order": 7,
+      "title": "Upgrade the legacy MySQL database.",
+      "current": "Recorded version MySQL 5.0.51a-3ubuntu5",
+      "recommended": "A supported database server release"
+    },
+    {
+      "order": 8,
+      "title": "Configure supported encrypted database connections.",
+      "current": "Legacy TLS/client compatibility issue; --skip-ssl used only in the lab",
+      "recommended": "Supported encrypted connections"
+    },
+    {
+      "order": 9,
+      "title": "Review and monitor privileged accounts.",
+      "current": "Global grants recorded for root@% and guest@%",
+      "recommended": "Known administrative accounts with ongoing review"
+    },
+    {
+      "order": 10,
+      "title": "Re-test after remediation.",
+      "current": "Assessment of the recorded vulnerable training configuration",
+      "recommended": "A new authorised check after changes, with fresh evidence"
+    }
+  ],
+  "before": [
+    "TCP/3306 broadly reachable",
+    "bind-address = 0.0.0.0",
+    "guest@%",
+    "ALL PRIVILEGES",
+    "GRANT OPTION",
+    "empty password fields observed",
+    "legacy TLS compatibility issue"
+  ],
+  "after": [
+    "Restricted network access",
+    "Trusted bind interface",
+    "Restricted account hosts",
+    "Least privilege",
+    "No unnecessary grant delegation",
+    "Strong unique authentication",
+    "Supported encrypted connections"
+  ]
+}
